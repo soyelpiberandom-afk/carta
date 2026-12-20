@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#f7eee9">
+  <title>Una carta para ti</title>
+  <style>
+    :root {
+      --paper: #fffaf6;
+      --rose: #b76e79;
+      --rose-dark: #8f4e5a;
+      --ink: #49383a;
+      --muted: #8c7778;
+      --bg: #f5e9e5;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      padding: 28px 16px;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at 15% 15%, rgba(255,255,255,.85), transparent 28%),
+        radial-gradient(circle at 85% 80%, rgba(214,166,166,.24), transparent 30%),
+        var(--bg);
+      font-family: Georgia, "Times New Roman", serif;
+      overflow-x: hidden;
+    }
+    .wrap { width: min(100%, 650px); text-align: center; }
+    .eyebrow {
+      color: var(--rose-dark);
+      letter-spacing: .22em;
+      text-transform: uppercase;
+      font: 11px/1.5 Arial, sans-serif;
+      margin-bottom: 18px;
+    }
+    h1 { font-size: clamp(2rem, 7vw, 3.2rem); font-weight: 400; margin: 0 0 10px; }
+    .subtitle { color: var(--muted); font-style: italic; margin: 0 0 30px; }
+    .envelope-button {
+      border: 0;
+      padding: 0;
+      width: min(100%, 390px);
+      background: transparent;
+      cursor: pointer;
+      color: inherit;
+      transition: transform .25s ease;
+    }
+    .envelope-button:hover { transform: translateY(-5px); }
+    .envelope {
+      position: relative;
+      height: 230px;
+      background: #d9aeb0;
+      border-radius: 8px;
+      box-shadow: 0 20px 45px rgba(94,55,61,.17);
+      overflow: hidden;
+      isolation: isolate;
+    }
+    .envelope::before, .envelope::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: 2;
+    }
+    .envelope::before {
+      background: linear-gradient(145deg, transparent 49.5%, #c99097 50%) left,
+                  linear-gradient(215deg, transparent 49.5%, #d4a1a5 50%) right;
+      background-size: 50% 100%;
+      background-repeat: no-repeat;
+    }
+    .envelope::after {
+      background: linear-gradient(32deg, transparent 49.5%, #e5c1bf 50%) left,
+                  linear-gradient(-32deg, transparent 49.5%, #dfb5b6 50%) right;
+      background-size: 50% 100%;
+      background-repeat: no-repeat;
+      opacity: .95;
+    }
+    .flap {
+      position: absolute;
+      inset: 0 0 auto;
+      height: 58%;
+      z-index: 4;
+      background: #e8c8c5;
+      clip-path: polygon(0 0, 100% 0, 50% 100%);
+      transform-origin: top;
+      transition: transform .75s ease, z-index .1s .35s;
+    }
+    .seal {
+      position: absolute;
+      z-index: 5;
+      left: 50%; top: 53%;
+      transform: translate(-50%, -50%);
+      width: 48px; height: 48px;
+      border-radius: 50%;
+      display: grid; place-items: center;
+      color: white; background: var(--rose);
+      box-shadow: 0 3px 10px rgba(80,40,45,.18);
+      font-size: 22px;
+      transition: opacity .3s ease;
+    }
+    .letter-peek {
+      position: absolute;
+      z-index: 1;
+      left: 9%; right: 9%; top: 12%;
+      height: 78%;
+      background: var(--paper);
+      border-radius: 4px;
+      display: grid; place-items: center;
+      color: var(--rose-dark);
+      font-style: italic;
+      font-size: 22px;
+    }
+    .hint { margin-top: 18px; color: var(--rose-dark); font: 13px Arial, sans-serif; }
+    .letter {
+      display: none;
+      margin: 28px auto 0;
+      padding: clamp(25px, 6vw, 48px);
+      text-align: left;
+      background: var(--paper);
+      border: 1px solid rgba(183,110,121,.2);
+      box-shadow: 0 18px 50px rgba(94,55,61,.12);
+      border-radius: 5px;
+      animation: appear .8s ease both;
+    }
+    .letter h2 { text-align: center; color: var(--rose-dark); font-size: 2rem; font-weight: 400; margin: 0 0 28px; }
+    .letter p { font-size: 17px; line-height: 1.85; margin: 0 0 17px; }
+    .signature { margin-top: 28px !important; text-align: right; color: var(--rose-dark); font-style: italic; }
+    .heart { text-align: center; color: var(--rose); font-size: 22px; margin-top: 24px; }
+    .actions { display: none; gap: 10px; justify-content: center; flex-wrap: wrap; margin-top: 20px; }
+    .actions button {
+      border: 1px solid #c88d94; color: var(--rose-dark); background: rgba(255,250,246,.75);
+      border-radius: 24px; padding: 11px 17px; cursor: pointer; font: 13px Arial, sans-serif;
+    }
+    .actions button:hover { background: white; }
+    .opened .flap { transform: rotateX(180deg); z-index: 0; }
+    .opened .seal { opacity: 0; }
+    .opened .letter { display: block; }
+    .opened .actions { display: flex; }
+    .opened .hint { display: none; }
+    .petal {
+      position: fixed; top: -20px; pointer-events: none; z-index: 10;
+      color: #c7838d; animation: fall linear forwards; opacity: .75;
+    }
+    @keyframes appear { from { opacity: 0; transform: translateY(15px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes fall { to { transform: translateY(110vh) rotate(360deg); opacity: 0; } }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <main class="wrap" id="app">
+    <div class="eyebrow">Un pequeño detalle para ti</div>
+    <h1>Hay algo que quiero decirte…</h1>
+    <p class="subtitle">A veces, los sentimientos merecen un espacio especial.</p>
+
+    <button class="envelope-button" id="openButton" aria-label="Abrir la carta">
+      <div class="envelope" aria-hidden="true">
+        <div class="letter-peek">Para ti, con cariño</div>
+        <div class="flap"></div>
+        <div class="seal">♥</div>
+      </div>
+    </button>
+    <div class="hint">Toca el sobre para abrir tu carta</div>
+
+    <article class="letter" id="letter">
+      <h2>Para alguien especial</h2>
+      <p>Hay personas que llegan a nuestra vida sin hacer demasiado ruido y, aun así, consiguen ocupar un lugar muy bonito en nuestro corazón. Tú eres una de esas personas.</p>
+      <p>Quiero que sepas que me encanta tenerte en mi vida. Me gustan tu forma de ser, tus pequeños detalles y esa manera tan tuya de hacer que un momento sencillo se convierta en un recuerdo especial.</p>
+      <p>No siempre encuentro las palabras exactas para explicar lo que siento, pero hay algo que sí tengo claro: me importas, me haces sonreír y me nace seguir conociéndote, compartir tiempo contigo y descubrir todo lo bonito que todavía nos queda por vivir.</p>
+      <p>No espero que todo sea perfecto. Solo deseo que lo que compartamos sea sincero, que nunca falten el respeto, la confianza, las risas y las ganas de cuidarnos mutuamente.</p>
+      <p>Si alguna vez dudas de lo especial que eres, vuelve a leer estas palabras: hay alguien que piensa en ti con muchísimo cariño y que agradece que la vida haya cruzado sus caminos.</p>
+      <p class="signature">Con cariño,<br><strong>Anónimo</strong></p>
+      <div class="heart">♥</div>
+    </article>
+
+    <div class="actions" id="actions">
+      <button id="shareButton">Compartir por WhatsApp</button>
+      <button id="againButton">Leer de nuevo</button>
+    </div>
+  </main>
+
+  <script>
+    const app = document.getElementById("app");
+    const openButton = document.getElementById("openButton");
+    const shareButton = document.getElementById("shareButton");
+    const againButton = document.getElementById("againButton");
+
+    openButton.addEventListener("click", () => {
+      app.classList.add("opened");
+      petals();
+    });
+
+    againButton.addEventListener("click", () => {
+      app.classList.remove("opened");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    });
+
+    shareButton.addEventListener("click", async () => {
+      const message = "Te dejaron una pequeña sorpresa ❤️";
+      const data = { title: "Una carta para ti", text: message, url: window.location.href };
+      if (navigator.share) {
+        try { await navigator.share(data); } catch (error) { /* El usuario puede cancelar */ }
+      } else {
+        const whatsapp = "https://wa.me/?text=" + encodeURIComponent(message + " " + window.location.href);
+        window.open(whatsapp, "_blank", "noopener,noreferrer");
+      }
+    });
+
+    function petals() {
+      for (let i = 0; i < 16; i++) {
+        const petal = document.createElement("span");
+        petal.className = "petal";
+        petal.textContent = Math.random() > .5 ? "♥" : "✿";
+        petal.style.left = Math.random() * 100 + "vw";
+        petal.style.animationDuration = (4 + Math.random() * 4) + "s";
+        petal.style.fontSize = (12 + Math.random() * 12) + "px";
+        document.body.appendChild(petal);
+        setTimeout(() => petal.remove(), 8500);
+      }
+    }
+  </script>
+</body>
+</html>
